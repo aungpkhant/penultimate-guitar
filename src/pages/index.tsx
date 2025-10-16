@@ -100,13 +100,14 @@ export const getStaticProps: GetStaticProps = async () => {
   const helpers = createServerSideHelpers({
     router: appRouter,
     ctx: await createContextInner(),
+    transformer: undefined, // Use default transformer to avoid serialization issues
   });
 
   await helpers.tab.getRecentTabs.prefetch(10);
 
   return {
     props: {
-      trpcState: helpers.dehydrate(),
+      trpcState: JSON.parse(JSON.stringify(helpers.dehydrate())), // Ensure proper serialization
     },
     revalidate: 60,
   };
